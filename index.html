@@ -208,6 +208,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <table id="maxEdit"></table>
     <button class="btn" id="saveSet">Salva impostazioni</button>
   </div>
+  <div class="card" id="iosCard">
+    <h3>Timer sulla schermata di blocco</h3>
+    <p class="hint">Quando parte il recupero, il diario può avviare anche il timer dell'iPhone: lo vedi a telefono bloccato e suona a fine pausa.</p>
+    <label class="chk" style="display:flex;align-items:center;gap:10px;font-weight:600;margin-top:10px"><input type="checkbox" id="iosOn"> Avvia anche il timer dell'iPhone</label>
+    <label class="fld">Nome del comando rapido<input id="iosName" value="Recupero" autocomplete="off"></label>
+    <button class="btn alt" id="iosTest">Prova con 10 secondi</button>
+    <p class="hint"><b>Da fare una volta sola:</b></p>
+    <ol class="steps">
+      <li>Apri l'app <b>Comandi Rapidi</b> e tocca <b>+</b> in alto a destra.</li>
+      <li>Tocca il nome in alto e chiamalo <b>Recupero</b>, uguale al campo qui sopra.</li>
+      <li>Tocca <b>Aggiungi azione</b>, cerca <b>timer</b> e scegli <b>Avvia timer</b>.</li>
+      <li>Tocca la durata, scegli la variabile <b>Input comando rapido</b> e metti l'unità su <b>secondi</b>.</li>
+      <li>Tocca <b>Fine</b>, torna qui e premi <b>Prova con 10 secondi</b>. Se l'iPhone chiede di aprire Comandi Rapidi, tocca <b>Apri</b>.</li>
+    </ol>
+    <p class="hint">Dopo ogni ✓ si apre un attimo Comandi Rapidi e parte il timer dell'Orologio. Blocca il telefono per vedere i secondi; per tornare al diario scorri verso destra sulla barra in basso. Se riparti prima della fine, chiudi il timer con la X sulla schermata di blocco. Se il timer non parte, aggiungi prima di «Avvia timer» l'azione «Ottieni numeri dall'input» e usa il suo risultato come durata.</p>
+  </div>
   <div class="card">
     <h3>Esporta</h3>
     <p class="hint">Un file CSV da aprire con Excel o Google Fogli, come copia di sicurezza.</p>
@@ -248,6 +264,27 @@ nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2
 nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--ink);border-radius:0 0 3px 3px}
 nav.tabs button{position:relative}
 </style>
+<style>
+.swapb{min-height:38px;min-width:40px;border-radius:19px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:17px;padding:0 10px}
+.was{font-size:13px;color:var(--mute);margin:2px 0 0}
+#swap{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9;display:flex;align-items:flex-end}
+#swap[hidden]{display:none}
+#swap .in{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#swap h3{font-size:24px}
+.opt{display:block;width:100%;text-align:left;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:10px 12px;margin-top:8px;font-weight:600}
+.opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.opt[aria-pressed=true] .mute{color:inherit;opacity:.8}
+.orow{display:flex;gap:8px;align-items:flex-end}.orow .fld{flex:1}.orow .btn{margin-top:0}
+.steps{margin:10px 0 0;padding-left:20px;font-size:14px}.steps li{margin:4px 0}
+</style>
+<div id="swap" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="swT">
+  <h3 id="swT">Cambia esercizio</h3>
+  <p class="hint" id="swOrig"></p>
+  <label class="chk" style="display:flex;align-items:center;gap:10px;font-weight:600;margin-top:10px"><input type="checkbox" id="swKeep"> Usalo anche nelle prossime sedute</label>
+  <div id="swList"></div>
+  <div class="orow"><label class="fld">Un altro esercizio<input id="swOther" placeholder="Scrivi il nome" autocomplete="off"></label><button class="btn" id="swUse">Usa</button></div>
+  <button class="btn alt" id="swNo" style="width:100%">Annulla</button>
+</div></div>
 <div id="timer" hidden><div class="in"><span id="tmTime">0:00</span><span class="nm" id="tmName"></span><button id="tmPlus">+15″</button><button id="tmStop">Stop</button></div><div id="tmBar"></div></div>
 <div id="toast" hidden role="status"></div>
 <nav class="tabs" aria-label="Sezioni">
@@ -298,13 +335,14 @@ const DAYS = [
    ex:[
     {id:'rotatorio', n:'Lancio rotatorio palla medica', u:'per lato', s:[3,3,3,2], r:'4', m:'r', t:'3-5 kg', rest:'45″', rs:45, note:'Parte dalle anche'},
     {id:'pushpress', n:'Push press', s:[4,4,4,2], r:['4','4','3','3'], p:['pushpress',[70,75,80,65],2.5], rest:'2′30″', rs:150, note:'Piccola spinta di gambe, poi bilanciere veloce sopra la testa. Prima la tecnica'},
-    {id:'landmine', n:'Landmine press a una mano', u:'per lato, kg aggiunti', s:[3,3,3,2], r:'5', e:[20,20,22.5,20], rest:'90″', rs:90, note:'Esplosivo'},
+    {id:'landmine', n:'Lento a un braccio, l\'altro teso in alto', u:'per mano', s:[3,3,3,2], r:'5', e:[16,16,18,16], rest:'90″', rs:90, note:'Spingi veloce con un braccio mentre l\'altro resta teso sopra la testa. Se la palestra lo permette, prova la landmine nell\'angolo: bilanciere infilato in un angolo, con un asciugamano', alt:['Landmine nell\'angolo', 'Push press a un braccio con manubrio', 'Lento a un braccio in ginocchio']},
     {id:'stretta', n:'Panca presa stretta', s:[3,3,3,2], r:['8','8','6-8','8'], p:['panca',[64,66,69,56],2.5], rest:'2′', rs:120},
     {id:'laterali', g:'A1', n:'Alzate laterali', u:'per mano', s:[3,3,3,2], r:['12-15','12-15','12-15','12'], e:10, rest:'subito → A2', rs:0},
     {id:'posteriori', g:'A2', n:'Alzate posteriori', u:'per mano', s:[3,3,3,2], r:['12-15','12-15','12-15','12'], e:8, rest:'90″ → A1', rs:90, note:'Pausa lunga: entrambe lavorano la spalla'},
-    {id:'estensioni', g:'B1', n:'Estensioni sopra la testa', s:[3,3,3,2], r:['10-12','10-12','10-12','10'], e:20, rest:'subito → B2', rs:0},
-    {id:'extrarot', g:'B2', n:'Extrarotazioni', s:[3,3,3,2], r:'15', e:4, rest:'60″ → B1', rs:60, note:'Elastico o cavo'},
-    {id:'plank', n:'Plank zavorrato', s:[3,3,3,2], r:['30-40','30-40','30-40','30'], m:'ks', e:10, rest:'45″', rs:45}]},
+    {id:'estensioni', g:'B1', n:'Estensioni sopra la testa al cavo basso', s:[3,3,3,2], r:['10-12','10-12','10-12','10'], e:20, rest:'subito → B2', rs:0},
+    {id:'pushdown', g:'B2', n:'Pushdown al cavo alto', s:[3,3,3,2], r:['10-12','10-12','10-12','10'], e:25, rest:'90″ → B1', rs:90, note:'Pausa lunga: entrambe lavorano i tricipiti'},
+    {id:'extrarot', g:'C1', n:'Extrarotazioni', s:[3,3,3,2], r:'15', e:4, rest:'subito → C2', rs:0, note:'Al cavo, gomito attaccato al fianco: protegge la spalla dopo le spinte sopra la testa'},
+    {id:'plank', g:'C2', n:'Plank zavorrato', s:[3,3,3,2], r:['30-40','30-40','30-40','30'], m:'ks', e:10, rest:'45″ → C1', rs:45}]},
   {d:5, s:'Ven', n:'Venerdì', t:'Petto, schiena e bicipiti, esplosività', w:'Riscaldamento 8′: spalle, dorso, serie leggere di panca.', cardio:SALITA,
    ex:[
     {id:'veloce', g:'A1', n:'Panca veloce', s:[3,3,3,2], r:'3', p:['panca',[65,70,75,60],2.5], rest:'3′ → A2', rs:180, note:'Contrasto: ogni spinta alla massima velocità'},
@@ -360,11 +398,27 @@ function saveMirror() {
   status();
 }
 const settings = () => { const s = S.set || {}; return {start: s.start || DEF.start, maxes: Object.assign({}, DEF.maxes, s.maxes || {})}; };
+const setMore = o => put('settings', 'main', Object.assign({}, S.set || {}, o));
+const subOf = (l, key) => (l && l.sub && l.sub[key]) || '';
 function put(col, id, data) {
   if (col === 'settings') S.set = data; else if (data === null) delete S[col][id]; else S[col][id] = data;
   saveMirror();
   if (!persistAsked) { persistAsked = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {} }
 }
+
+/* ---------- sedute fatte prima dell'inizio: settimana di prova ---------- */
+let moved = 0;
+(() => {
+  const st = pdate(settings().start).getTime();
+  for (const id of Object.keys(S.logs)) {
+    const l = S.logs[id];
+    if (!l || l.c !== 1 || l.w !== 1 || !l.upd || l.upd >= st) continue;
+    const nid = 'c1w0d' + l.d; if (S.logs[nid]) continue;
+    l.w = 0; if (!l.date || pdate(l.date).getTime() >= st) l.date = iso(new Date(l.upd));
+    S.logs[nid] = l; delete S.logs[id]; moved++;
+  }
+  if (moved) saveMirror();
+})();
 
 /* ---------- settimana e giorno ---------- */
 const ui = Object.assign({tab:'train', d:null, ov:null}, lsGet('dz-ui') || {});
@@ -372,61 +426,73 @@ let tab = ui.tab || 'train';
 function autoWeek() {
   const st = pdate(settings().start), t = pdate(today());
   const days = Math.floor((t - st) / 864e5);
-  const wi = days < 0 ? 0 : Math.floor(days / 7);
+  if (days < 0) return {c: 1, w: 0};
+  const wi = Math.floor(days / 7);
   return {c: Math.floor(wi / 4) + 1, w: wi % 4 + 1};
 }
-let cw = ui.ov || autoWeek();
-let day = ui.d || (() => { const g = new Date().getDay(); return g >= 1 && g <= 6 ? g : 1; })();
-const saveUi = () => lsSet('dz-ui', {tab, d: day, ov: cw, ex: ui.ex});
+const fresh = ui.dd !== today() || moved > 0;
+const weekday = () => { const g = new Date().getDay(); return g >= 1 && g <= 6 ? g : 1; };
+let cw = (!fresh && ui.ov) || autoWeek();
+let day = (!fresh && ui.d) || weekday();
+const saveUi = () => lsSet('dz-ui', {tab, d: day, ov: cw, ex: ui.ex, dd: today()});
+const wix = () => Math.max(0, cw.w - 1);
+const idxOf = c => c.w === 0 ? -1 : (c.c - 1) * 4 + (c.w - 1);
+const fromIdx = i => i < 0 ? {c: 1, w: 0} : {c: Math.floor(i / 4) + 1, w: i % 4 + 1};
+const wlab = l => l.w === 0 ? 'prova' : (l.c > 1 || cw.c > 1 ? 'C' + l.c + ' ' : '') + 'S' + l.w;
 const weekStart = (c, w) => { const s = pdate(settings().start); s.setDate(s.getDate() + ((c - 1) * 4 + (w - 1)) * 7); return s; };
 const sid = (c, w, d) => 'c' + c + 'w' + w + 'd' + d;
 const ord = l => (l.c || 0) * 100 + (l.w || 0) * 10 + (l.d || 0);
 
 function renderHeader() {
-  $('wkLbl').textContent = 'Ciclo ' + cw.c + ' · Settimana ' + cw.w + (cw.w === 4 ? ' (scarico)' : '');
+  $('wkLbl').textContent = cw.w === 0 ? 'Settimana di prova' : 'Ciclo ' + cw.c + ' · Settimana ' + cw.w + (cw.w === 4 ? ' (scarico)' : '');
   const a = weekStart(cw.c, cw.w), b = new Date(a); b.setDate(b.getDate() + 5);
   const auto = autoWeek(), isNow = auto.c === cw.c && auto.w === cw.w;
   $('wkSub').textContent = dlong(a) + ' – ' + dlong(b) + (isNow ? ' · questa settimana' : '');
 }
 function shiftWeek(n) {
-  let i = (cw.c - 1) * 4 + (cw.w - 1) + n; if (i < 0) i = 0;
-  cw = {c: Math.floor(i / 4) + 1, w: i % 4 + 1};
+  let i = idxOf(cw) + n; if (i < -1) i = -1;
+  cw = fromIdx(i);
   saveUi(); renderHeader(); renderDays(); renderSession();
 }
 $('wkPrev').onclick = () => shiftWeek(-1);
 $('wkNext').onclick = () => shiftWeek(1);
 
 /* ---------- carichi previsti ---------- */
-function lastKg(x, cur) {
+function lastKg(x, cur, v) {
   let best = null, bo = -1;
   for (const l of Object.values(S.logs)) {
-    const o = ord(l); if (o >= cur || !l.ex || !l.ex[x.key]) continue;
+    const o = ord(l); if (o >= cur || !l.ex || !l.ex[x.key] || subOf(l, x.key) !== v) continue;
     const ks = l.ex[x.key].map(s => s && s.k).filter(k => k > 0);
     if (ks.length && o > bo) { bo = o; best = Math.max(...ks); }
   }
   return best;
 }
-function target(x, w, cur) {
+function target(x, w, cur, v) {
+  if (v) { const lk = lastKg(x, cur, v); return lk != null ? {kg: lk, est: 1} : null; }
   if (x.p) { const m = settings().maxes[x.p[0]]; const v = e1(m.kg, m.r); return v ? {kg: mround(v * x.p[1][w] / 100, x.p[2]), est: 0} : null; }
   if (x.e != null) {
     const def = W4(x.e)[w];
     if (x.dl && w === 3) return {kg: def, est: 1};
-    const lk = lastKg(x, cur);
+    const lk = lastKg(x, cur, '');
     return {kg: lk != null ? lk : def, est: 1};
   }
   return null;
 }
-function lastLine(x, cur) {
-  let best = null, bo = -1;
-  for (const l of Object.values(S.logs)) {
-    const o = ord(l); if (o >= cur || !l.ex || !l.ex[x.key]) continue;
-    const sets = l.ex[x.key].filter(s => s && (s.r || s.k || s.ok));
-    if (sets.length && o > bo) { bo = o; best = {l, sets}; }
-  }
+function lastLine(x, cur, v) {
+  const find = same => {
+    let best = null, bo = -1;
+    for (const l of Object.values(S.logs)) {
+      const o = ord(l); if (o >= cur || !l.ex || !l.ex[x.key] || (same && subOf(l, x.key) !== v)) continue;
+      const sets = l.ex[x.key].filter(s => s && (s.r || s.k || s.ok));
+      if (sets.length && o > bo) { bo = o; best = {l, sets}; }
+    }
+    return best;
+  };
+  const best = find(true) || find(false);
   if (!best) return '';
   const parts = best.sets.map(s => x.m === 't' ? '✓' : (s.k ? fmt(s.k) + '×' : '') + (s.r != null ? fmt(s.r) : '–'));
-  const lab = (best.l.c > 1 || cw.c > 1 ? 'C' + best.l.c + ' ' : '') + 'S' + best.l.w;
-  return 'Ultima volta (' + lab + '): <b>' + esc(parts.join(' · ')) + '</b>';
+  const lv = subOf(best.l, x.key);
+  return 'Ultima volta (' + esc(wlab(best.l) + (lv !== v ? ', ' + (lv || x.n) : '')) + '): <b>' + esc(parts.join(' · ')) + '</b>';
 }
 
 /* ---------- seduta ---------- */
@@ -435,7 +501,9 @@ function getSess() {
   const id = sid(cw.c, cw.w, day);
   if (S.logs[id]) return clone(S.logs[id]);
   const dt = weekStart(cw.c, cw.w); dt.setDate(dt.getDate() + day - 1);
-  return {c: cw.c, w: cw.w, d: day, date: iso(dt), ex: {}, cardio: 0, rpe: '', note: ''};
+  const sub = {}, keep = (S.set && S.set.subs) || {};
+  for (const k in keep) if (k.startsWith(DAYS[day - 1].s + '-') && EX[k]) sub[k] = keep[k];
+  return {c: cw.c, w: cw.w, d: day, date: iso(dt), ex: {}, sub, cardio: 0, rpe: '', note: ''};
 }
 let sessT = null, sessO = null;
 function flushSess() { if (sessT) { clearTimeout(sessT); sessT = null; put('logs', sid(sessO.c, sessO.w, sessO.d), sessO); } }
@@ -459,21 +527,22 @@ $('days').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 function renderSession() {
   flushSess();
   cur = getSess();
-  const D = DAYS[day - 1], w = cw.w - 1, co = ord(cur);
+  const D = DAYS[day - 1], w = wix(), co = ord(cur);
   $('sunday').innerHTML = new Date().getDay() === 0 && autoWeek().c === cw.c && autoWeek().w === cw.w ? '<div class="banner">Oggi è domenica: riposo. Puoi comunque rivedere o completare le sedute della settimana.</div>' : '';
   $('dayTitle').textContent = D.n + ': ' + D.t;
   $('sessDate').value = cur.date || '';
   $('warm').textContent = D.w;
   $('exList').innerHTML = D.ex.map(x => {
-    const n = x.s[w], tg = target(x, w, co), sets = (cur.ex[x.key] || []);
+    const v = subOf(cur, x.key), n = x.s[w], tg = target(x, w, co, v), sets = (cur.ex[x.key] || []);
     const reps = x.rl ? x.rl[w] : n + '×' + W4(x.r)[w] + (x.m === 's' || x.m === 'ks' ? '″' : '');
     let load = '';
     if (tg) load = ' · <b>' + (tg.kg ? (tg.est ? '~' : '') + fmt(tg.kg) + ' kg' : 'senza zavorra') + '</b>';
     else if (x.t) load = ' · ' + esc(x.t);
-    const note = (x.nw ? x.nw[w] : x.note) || '';
-    const head = '<div class="exh">' + (x.g ? '<span class="tag">' + x.g + '</span>' : '') + '<h3>' + esc(x.n) + '</h3><button class="rest" data-rs="' + x.rs + '" data-k="' + x.key + '">' + esc(x.rest) + '</button></div>' +
+    const note = v ? '' : (x.nw ? x.nw[w] : x.note) || '';
+    const head = '<div class="exh">' + (x.g ? '<span class="tag">' + x.g + '</span>' : '') + '<h3>' + esc(v || x.n) + '</h3><button class="swapb" data-k="' + x.key + '" aria-label="Cambia esercizio">⇄</button><button class="rest" data-rs="' + x.rs + '" data-k="' + x.key + '">' + esc(x.rest) + '</button></div>' +
+      (v ? '<p class="was">Al posto di: ' + esc(x.n) + '</p>' : '') +
       '<p class="tgt">' + reps + load + (x.u ? ' <span class="mute">· ' + esc(x.u) + '</span>' : '') + '</p>' +
-      (note ? '<p class="note">' + esc(note) + '</p>' : '') + '<p class="last" data-last="' + x.key + '">' + lastLine(x, co) + '</p>';
+      (note ? '<p class="note">' + esc(note) + '</p>' : '') + '<p class="last" data-last="' + x.key + '">' + lastLine(x, co, v) + '</p>';
     let body = '';
     if (x.m === 't') {
       body = '<div class="ticks">' + Array.from({length: n}, (_, i) => '<button class="tick" data-k="' + x.key + '" data-i="' + i + '" aria-pressed="' + !!(sets[i] && sets[i].ok) + '" aria-label="Ripetizione ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>';
@@ -516,7 +585,7 @@ function patchSession() {
 }
 function refreshLast() {
   if (!cur) return; const co = ord(cur);
-  document.querySelectorAll('#exList [data-last]').forEach(p => { const x = EX[p.dataset.last].x; p.innerHTML = lastLine(x, co); });
+  document.querySelectorAll('#exList [data-last]').forEach(p => { const x = EX[p.dataset.last].x; p.innerHTML = lastLine(x, co, subOf(cur, x.key)); });
 }
 function setOf(key, i) { const a = cur.ex[key] = cur.ex[key] || []; while (a.length <= i) a.push({}); a[i] = a[i] || {}; return a[i]; }
 $('exList').addEventListener('input', e => {
@@ -529,19 +598,49 @@ $('exList').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   audioUnlock();
   const x = EX[b.dataset.k] && EX[b.dataset.k].x; if (!x) return;
-  if (b.classList.contains('rest')) { if (x.rs > 0) startTimer(x.rs, x.n); else toast('Nessuna pausa: passa ' + (x.rest.split('→')[1] || '').trim()); return; }
+  if (b.classList.contains('swapb')) { openSwap(x); return; }
+  if (b.classList.contains('rest')) { if (x.rs > 0) startTimer(x.rs, subOf(cur, x.key) || x.n); else toast('Nessuna pausa: passa ' + (x.rest.split('→')[1] || '').trim()); return; }
   if (!b.classList.contains('tick')) return;
   const i = +b.dataset.i, s = setOf(x.key, i), on = !s.ok;
   if (on) {
     s.ok = 1;
-    const w = cw.w - 1, tg = target(x, w, ord(cur));
+    const w = wix(), tg = target(x, w, ord(cur), subOf(cur, x.key));
     if ((x.m === 'kr' || x.m === 'ks') && s.k == null && tg && tg.kg) { s.k = tg.kg; const ki = $('k-' + x.key + '-' + i); if (ki) ki.value = fmt(tg.kg); }
     if (x.m !== 't' && s.r == null) { const r0 = parseInt(W4(x.r)[w], 10); if (r0) { s.r = r0; const ri = $('r-' + x.key + '-' + i); if (ri) ri.value = r0; } }
-    if (x.rs > 0) startTimer(x.rs, x.n); else toast('Subito ' + (x.rest.split('→')[1] || '').trim());
+    if (x.rs > 0) startTimer(x.rs, subOf(cur, x.key) || x.n); else toast('Subito ' + (x.rest.split('→')[1] || '').trim());
   } else delete s.ok;
   b.setAttribute('aria-pressed', on);
   saveSess();
 });
+/* ---------- cambia esercizio ---------- */
+let swX = null;
+function openSwap(x) {
+  swX = x; const v = subOf(cur, x.key), used = [];
+  for (const l of Object.values(S.logs)) { const u = subOf(l, x.key); if (u && !used.includes(u)) used.push(u); }
+  const keepNow = !!(S.set && S.set.subs && S.set.subs[x.key]);
+  const opts = [x.n].concat(x.alt || [], used).filter((n, i, a) => a.indexOf(n) === i);
+  $('swOrig').textContent = 'Nella scheda: ' + x.n + '. I carichi restano separati per ogni esercizio, lo storico non si perde.';
+  $('swList').innerHTML = opts.map(n => '<button class="opt" aria-pressed="' + ((v || x.n) === n) + '" data-n="' + esc(n) + '">' + esc(n) + (n === x.n ? ' <span class="mute">· dalla scheda</span>' : '') + '</button>').join('');
+  $('swOther').value = ''; $('swKeep').checked = keepNow;
+  $('swap').hidden = false;
+}
+function applySwap(n) {
+  const x = swX; if (!x || !n) return;
+  n = n.trim(); if (!n) return;
+  cur.sub = cur.sub || {};
+  if (n === x.n) delete cur.sub[x.key]; else cur.sub[x.key] = n;
+  const subs = Object.assign({}, (S.set && S.set.subs) || {});
+  if ($('swKeep').checked && n !== x.n) subs[x.key] = n; else delete subs[x.key];
+  setMore({subs});
+  $('swap').hidden = true; swX = null;
+  saveSess(); renderSession();
+  toast(n === x.n ? 'Torni all\'esercizio della scheda' : 'Oggi fai: ' + n);
+}
+$('swList').onclick = e => { const b = e.target.closest('.opt'); if (b) applySwap(b.dataset.n); };
+$('swUse').onclick = () => { if ($('swOther').value.trim()) applySwap($('swOther').value); else $('swOther').focus(); };
+$('swNo').onclick = () => { $('swap').hidden = true; swX = null; };
+$('swap').onclick = e => { if (e.target.id === 'swap') { $('swap').hidden = true; swX = null; } };
+
 $('sessDate').addEventListener('change', e => { cur.date = e.target.value; saveSess(); });
 $('sessRpe').addEventListener('change', e => { cur.rpe = e.target.value; saveSess(); });
 $('sessNote').addEventListener('input', e => { cur.note = e.target.value; saveSess(); });
@@ -555,7 +654,13 @@ function beep() {
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
 }
 const mmss = s => Math.floor(s / 60) + ':' + pad(s % 60);
+function iosTimer(sec) {
+  const o = (S.set && S.set.ios) || {}; if (!o.on || !(sec > 0)) return;
+  flushSess();
+  location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(o.name || 'Recupero') + '&input=text&text=' + Math.round(sec);
+}
 function startTimer(sec, name) {
+  iosTimer(sec);
   tm = {end: Date.now() + sec * 1000, total: sec, name};
   $('timer').hidden = false; $('timer').classList.remove('go'); $('tmName').textContent = 'Recupero · ' + name;
   clearInterval(tmI); tmI = setInterval(tick, 250); tick();
@@ -613,11 +718,11 @@ $('progEx').onchange = () => { ui.ex = $('progEx').value; saveUi(); renderProg()
 const sortedLogs = () => Object.values(S.logs).filter(l => l && l.ex).sort((a, b) => ord(a) - ord(b));
 function bestOf(l, name) {
   let top = null, be = null;
-  for (const k in l.ex) { const E = EX[k]; if (!E || E.x.n !== name) continue;
+  for (const k in l.ex) { const E = EX[k]; if (!E || E.x.n !== name || subOf(l, k)) continue;
     for (const s of l.ex[k]) { if (!s || !(s.k > 0)) continue; top = Math.max(top || 0, s.k); if (s.r > 0 && s.r <= 12) be = Math.max(be || 0, e1(s.k, s.r)); } }
   return {top, be};
 }
-const lab = l => (l.c > 1 ? 'C' + l.c + ' ' : '') + 'S' + l.w + ' ' + DAYS[l.d - 1].s;
+const lab = l => (l.w === 0 ? 'Prova' : (l.c > 1 ? 'C' + l.c + ' ' : '') + 'S' + l.w) + ' ' + DAYS[l.d - 1].s;
 function renderProg() {
   const name = $('progEx').value, pts = [];
   let first = null, last = null;
@@ -690,15 +795,23 @@ document.addEventListener('click', e => {
 function renderSettings() {
   const s = settings();
   $('sStart').value = s.start;
+  const io = (S.set && S.set.ios) || {};
+  $('iosOn').checked = !!io.on; $('iosName').value = io.name || 'Recupero';
   $('maxEdit').innerHTML = '<thead><tr><th>Alzata</th><th class="n">kg</th><th class="n">Reps</th></tr></thead><tbody>' + MAXES.map(([k, nm]) => '<tr><td>' + esc(nm) + '</td><td class="n"><input id="mk-' + k + '" inputmode="decimal" value="' + esc(fmt(s.maxes[k].kg)) + '" style="width:72px;height:42px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--field)"></td><td class="n"><input id="mr-' + k + '" inputmode="numeric" value="' + esc(s.maxes[k].r) + '" style="width:56px;height:42px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--field)"></td></tr>').join('') + '</tbody>';
 }
 $('saveSet').onclick = () => {
   const s = settings(), maxes = {};
   for (const [k] of MAXES) { const kg = num($('mk-' + k).value), r = num($('mr-' + k).value); maxes[k] = (kg > 0 && r >= 1) ? {kg, r: Math.round(r)} : s.maxes[k]; }
   const start = $('sStart').value || s.start;
-  put('settings', 'main', {start, maxes});
+  setMore({start, maxes});
   cw = autoWeek(); saveUi(); renderHeader(); renderDays(); renderSession();
   toast('Impostazioni salvate');
+};
+$('iosOn').onchange = () => { setMore({ios: {on: $('iosOn').checked, name: $('iosName').value.trim() || 'Recupero'}}); toast($('iosOn').checked ? 'Timer dell\'iPhone attivo' : 'Timer dell\'iPhone spento'); };
+$('iosName').onchange = () => setMore({ios: {on: $('iosOn').checked, name: $('iosName').value.trim() || 'Recupero'}});
+$('iosTest').onclick = () => {
+  setMore({ios: {on: true, name: $('iosName').value.trim() || 'Recupero'}}); $('iosOn').checked = true;
+  audioUnlock(); startTimer(10, 'Prova');
 };
 const csv = rows => '\ufeff' + rows.map(r => r.map(v => { const t = typeof v === 'number' ? String(v).replace('.', ',') : String(v ?? ''); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(';')).join('\n');
 async function save(filename, data, type, msgId) {
@@ -713,7 +826,7 @@ async function save(filename, data, type, msgId) {
 }
 $('expLog').onclick = () => {
   const rows = [['Data','Ciclo','Settimana','Giorno','Esercizio','Serie','kg','Reps o sec','Fatta']];
-  for (const l of sortedLogs()) for (const k in l.ex) { const E = EX[k]; if (!E) continue; l.ex[k].forEach((s, i) => { if (s && (s.k != null || s.r != null || s.ok)) rows.push([l.date || '', l.c, l.w, E.D.n, E.x.n, i + 1, s.k ?? '', s.r ?? '', s.ok ? 'sì' : '']); }); }
+  for (const l of sortedLogs()) for (const k in l.ex) { const E = EX[k]; if (!E) continue; l.ex[k].forEach((s, i) => { if (s && (s.k != null || s.r != null || s.ok)) rows.push([l.date || '', l.c, l.w === 0 ? 'prova' : l.w, E.D.n, subOf(l, k) || E.x.n, i + 1, s.k ?? '', s.r ?? '', s.ok ? 'sì' : '']); }); }
   save('diario-allenamenti-' + today() + '.csv', csv(rows), 'text/csv');
 };
 $('expBody').onclick = () => {

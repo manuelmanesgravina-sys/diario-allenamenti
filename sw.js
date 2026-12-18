@@ -1,5 +1,5 @@
 // Diario allenamenti: tiene l'app sul telefono per usarla senza rete.
-const VER = 'diario-v1';
+const VER = 'diario-v2';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
