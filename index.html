@@ -110,6 +110,7 @@ main{max-width:720px;margin:0 auto;padding:12px calc(12px + env(safe-area-inset-
     <label class="fld">Fatica della seduta, da 1 a 10<select id="sessRpe"><option value="">–</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
     <label class="fld">Note<textarea id="sessNote" rows="3" placeholder="Dolori, sensazioni, tecnica…"></textarea></label>
   </div>
+  <a class="btn alt pdf" href="scheda.pdf" target="_blank" rel="noopener">Apri la scheda completa (PDF)</a>
 </section>
 
 <style>
@@ -198,6 +199,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <section id="v-set" class="view" hidden>
   <div class="card">
+    <h3>La scheda</h3>
+    <p class="hint">Tutto il programma, una seduta per pagina: esercizi, carichi delle 4 settimane, recuperi e note. Si apre anche senza rete.</p>
+    <a class="btn pdf" href="scheda.pdf" target="_blank" rel="noopener">Apri la scheda (PDF)</a>
+  </div>
+  <div class="card">
     <h3>Inizio del programma</h3>
     <label class="fld">Lunedì della settimana 1<input type="date" id="sStart"></label>
     <p class="hint">Da questa data il diario capisce in che ciclo e settimana sei. Con le frecce in alto puoi cambiarla a mano.</p>
@@ -276,6 +282,8 @@ nav.tabs button{position:relative}
 .opt[aria-pressed=true] .mute{color:inherit;opacity:.8}
 .orow{display:flex;gap:8px;align-items:flex-end}.orow .fld{flex:1}.orow .btn{margin-top:0}
 .steps{margin:10px 0 0;padding-left:20px;font-size:14px}.steps li{margin:4px 0}
+a.btn.pdf{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
+#v-train>a.btn.pdf{margin:0 0 10px}
 </style>
 <div id="swap" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="swT">
   <h3 id="swT">Cambia esercizio</h3>
