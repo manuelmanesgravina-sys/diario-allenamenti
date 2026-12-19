@@ -216,7 +216,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="card" id="iosCard">
     <h3>Timer sulla schermata di blocco</h3>
-    <p class="hint">Quando parte il recupero, il diario può avviare anche il timer dell'iPhone: lo vedi a telefono bloccato e suona a fine pausa.</p>
+    <p class="hint">Quando tocchi i secondi del recupero, il diario può avviare anche il timer dell'iPhone: lo vedi a telefono bloccato e suona a fine pausa.</p>
     <label class="chk" style="display:flex;align-items:center;gap:10px;font-weight:600;margin-top:10px"><input type="checkbox" id="iosOn"> Avvia anche il timer dell'iPhone</label>
     <label class="fld">Nome del comando rapido<input id="iosName" value="Recupero" autocomplete="off"></label>
     <button class="btn alt" id="iosTest">Prova con 10 secondi</button>
@@ -228,7 +228,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <li>Tocca la durata, scegli la variabile <b>Input comando rapido</b> e metti l'unità su <b>secondi</b>.</li>
       <li>Tocca <b>Fine</b>, torna qui e premi <b>Prova con 10 secondi</b>. Se l'iPhone chiede di aprire Comandi Rapidi, tocca <b>Apri</b>.</li>
     </ol>
-    <p class="hint">Dopo ogni ✓ si apre un attimo Comandi Rapidi e parte il timer dell'Orologio. Blocca il telefono per vedere i secondi; per tornare al diario scorri verso destra sulla barra in basso. Se riparti prima della fine, chiudi il timer con la X sulla schermata di blocco. Se il timer non parte, aggiungi prima di «Avvia timer» l'azione «Ottieni numeri dall'input» e usa il suo risultato come durata.</p>
+    <p class="hint">Il timer parte quando tocchi i secondi del recupero, in alto a destra di ogni esercizio: si apre un attimo Comandi Rapidi e parte il timer dell'Orologio. Il ✓ segna solo la serie. Blocca il telefono per vedere i secondi; per tornare al diario scorri verso destra sulla barra in basso. Se riparti prima della fine, chiudi il timer con la X sulla schermata di blocco. Se il timer non parte, aggiungi prima di «Avvia timer» l'azione «Ottieni numeri dall'input» e usa il suo risultato come durata.</p>
   </div>
   <div class="card">
     <h3>Esporta</h3>
@@ -615,7 +615,7 @@ $('exList').addEventListener('click', e => {
     const w = wix(), tg = target(x, w, ord(cur), subOf(cur, x.key));
     if ((x.m === 'kr' || x.m === 'ks') && s.k == null && tg && tg.kg) { s.k = tg.kg; const ki = $('k-' + x.key + '-' + i); if (ki) ki.value = fmt(tg.kg); }
     if (x.m !== 't' && s.r == null) { const r0 = parseInt(W4(x.r)[w], 10); if (r0) { s.r = r0; const ri = $('r-' + x.key + '-' + i); if (ri) ri.value = r0; } }
-    if (x.rs > 0) startTimer(x.rs, subOf(cur, x.key) || x.n); else toast('Subito ' + (x.rest.split('→')[1] || '').trim());
+    if (!(x.rs > 0)) toast('Subito ' + (x.rest.split('→')[1] || '').trim());
   } else delete s.ok;
   b.setAttribute('aria-pressed', on);
   saveSess();
